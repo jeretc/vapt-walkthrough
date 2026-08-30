@@ -132,6 +132,7 @@ export default function LiveScan() {
   const [target, setTarget] = useState("");
   const [authorized, setAuthorized] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const [waking, setWaking] = useState(false);
   const [running, setRunning] = useState(null); // check id currently running
   const [results, setResults] = useState(INITIAL_RESULTS);
   const [error, setError] = useState(null);
@@ -144,6 +145,19 @@ export default function LiveScan() {
     setError(null);
     setResults(INITIAL_RESULTS);
     const t = target.trim();
+
+    // The free-tier API sleeps after inactivity and can take ~50s to wake -
+    // ping it first so the actual scan requests below don't hit a cold start
+    // and time out on the first check.
+    setWaking(true);
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 60000);
+      await fetch("/api/health", { signal: controller.signal }).catch(() => {});
+      clearTimeout(timeout);
+    } finally {
+      setWaking(false);
+    }
 
     for (const check of CHECKS) {
       setRunning(check.id);
@@ -221,9 +235,16 @@ export default function LiveScan() {
             className="flex items-center gap-2 rounded-md bg-phosphor px-4 py-2 font-mono text-sm font-bold text-black shadow-glow transition hover:bg-phosphor-bright disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {scanning ? <Loader2 size={15} className="animate-spin" /> : <Radar size={15} />}
-            {scanning ? "Scanning…" : "Start scan"}
+            {waking ? "Waking up server…" : scanning ? "Scanning…" : "Start scan"}
           </button>
         </div>
+
+        {waking && (
+          <p className="mt-2 font-mono text-xs text-slate-500">
+            This demo API sleeps after inactivity (free-tier hosting) - waking it up can take up to ~50s on a cold
+            start. Thanks for your patience.
+          </p>
+        )}
 
         <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-xs text-slate-400">
           <input
