@@ -13,6 +13,12 @@ const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX || 20);
 const RATE_LIMIT_WINDOW_MS = Number(process.env.RATE_LIMIT_WINDOW_MS || 60000);
 const SCAN_TIMEOUT_MS = Number(process.env.SCAN_TIMEOUT_MS || 20000);
 const FORCE_SIMULATION = process.env.FORCE_SIMULATION === "true";
+// Hosts real scans are still allowed to run against even when FORCE_SIMULATION
+// is on - scanme.nmap.org is the Nmap project's own public target, explicitly
+// offered for this purpose, so it's safe to hardcode as the public demo target.
+const LIVE_TARGETS = new Set(
+  (process.env.LIVE_SCAN_ALLOWLIST || "scanme.nmap.org").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)
+);
 
 const app = express();
 app.use(cors({ origin: CLIENT_ORIGIN }));
@@ -289,9 +295,14 @@ async function checkZone(target) {
 // ── Routes ──────────────────────────────────────────────────────────
 app.get("/api/health", (_req, res) => res.json({ ok: true, name: "vapt-walkthrough-api" }));
 
+function shouldSimulate(target) {
+  return FORCE_SIMULATION && !LIVE_TARGETS.has(target);
+}
+
 app.post("/api/scan/ports", validateTarget, async (req, res) => {
   try {
-    res.json({ result: FORCE_SIMULATION ? simulate(req.target).ports : await checkPorts(req.target, req.targetIp) });
+    const simulated = shouldSimulate(req.target);
+    res.json({ simulated, result: simulated ? simulate(req.target).ports : await checkPorts(req.target, req.targetIp) });
   } catch {
     res.status(500).json({ error: "Port scan failed." });
   }
@@ -299,7 +310,8 @@ app.post("/api/scan/ports", validateTarget, async (req, res) => {
 
 app.post("/api/scan/headers", validateTarget, async (req, res) => {
   try {
-    res.json({ result: FORCE_SIMULATION ? simulate(req.target).headers : await checkHeaders(req.target, req.targetIp) });
+    const simulated = shouldSimulate(req.target);
+    res.json({ simulated, result: simulated ? simulate(req.target).headers : await checkHeaders(req.target, req.targetIp) });
   } catch {
     res.status(500).json({ error: "Header check failed." });
   }
@@ -307,7 +319,8 @@ app.post("/api/scan/headers", validateTarget, async (req, res) => {
 
 app.post("/api/scan/tls", validateTarget, async (req, res) => {
   try {
-    res.json({ result: FORCE_SIMULATION ? simulate(req.target).tls : await checkTls(req.target, req.targetIp) });
+    const simulated = shouldSimulate(req.target);
+    res.json({ simulated, result: simulated ? simulate(req.target).tls : await checkTls(req.target, req.targetIp) });
   } catch {
     res.status(500).json({ error: "TLS check failed." });
   }
@@ -315,7 +328,8 @@ app.post("/api/scan/tls", validateTarget, async (req, res) => {
 
 app.post("/api/scan/zone", validateTarget, async (req, res) => {
   try {
-    res.json({ result: FORCE_SIMULATION ? simulate(req.target).zone : await checkZone(req.target) });
+    const simulated = shouldSimulate(req.target);
+    res.json({ simulated, result: simulated ? simulate(req.target).zone : await checkZone(req.target) });
   } catch {
     res.status(500).json({ error: "Zone check failed." });
   }

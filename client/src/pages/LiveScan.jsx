@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import SeverityBadge from "../components/SeverityBadge";
 
+const LIVE_DEMO_TARGET = "scanme.nmap.org";
+
 const CHECKS = [
   {
     id: "ports",
@@ -59,11 +61,24 @@ function ResultCard({ check, result }) {
   const iconColor = warn ? "text-amber" : ok ? "text-phosphor" : "text-slate-400";
   return (
     <div className="panel-border animate-fadeup p-4">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
           {check.label} <span className="text-edge">·</span> {check.desc}
         </p>
-        <Icon size={15} className={iconColor} />
+        <div className="flex items-center gap-2">
+          {result.simulated !== undefined && (
+            <span
+              className={`rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest ${
+                result.simulated
+                  ? "border-amber/40 bg-amber/10 text-amber"
+                  : "border-phosphor/40 bg-phosphor/10 text-phosphor"
+              }`}
+            >
+              {result.simulated ? "Simulated" : "Live"}
+            </span>
+          )}
+          <Icon size={15} className={iconColor} />
+        </div>
       </div>
 
       {result.message && (
@@ -145,7 +160,8 @@ export default function LiveScan() {
         if (!res.ok) {
           setResults((r) => ({ ...r, [check.id]: { status: "info", message: data.error || "Check failed" } }));
         } else {
-          setResults((r) => ({ ...r, [check.id]: data.result || data }));
+          const result = data.result || data;
+          setResults((r) => ({ ...r, [check.id]: { ...result, simulated: data.simulated } }));
         }
       } catch {
         setResults((r) => ({ ...r, [check.id]: { status: "info", message: "Check unavailable - is the API running?" } }));
@@ -168,6 +184,22 @@ export default function LiveScan() {
           intrusive traffic - just connect-level inspection.
         </p>
       </header>
+
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-sky/30 bg-sky/5 px-4 py-3">
+        <p className="max-w-2xl text-xs text-slate-300">
+          <span className="font-mono font-bold text-sky">Public demo:</span> only{" "}
+          <span className="font-mono text-sky">{LIVE_DEMO_TARGET}</span> (Nmap's own public test host) returns{" "}
+          <span className="text-slate-100">live, real</span> results here. Any other host or IP you enter returns{" "}
+          <span className="text-slate-100">simulated</span> results - each result card is labeled accordingly. To
+          scan a host you actually own, clone the repo and run it locally.
+        </p>
+        <button
+          onClick={() => setTarget(LIVE_DEMO_TARGET)}
+          className="shrink-0 rounded-md border border-sky/40 bg-sky/10 px-3 py-1.5 font-mono text-xs text-sky transition hover:bg-sky/20"
+        >
+          Use live demo target
+        </button>
+      </div>
 
       {/* Input panel */}
       <section className="panel-border p-5">
