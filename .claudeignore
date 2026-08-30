@@ -1,0 +1,9 @@
+.env
+.env.local
+.env.production
+.env*.local
+secrets/
+*.pem
+node_modules/
+client/dist/
+dist/

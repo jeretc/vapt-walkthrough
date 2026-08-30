@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #070b12;
+  color: #dbe4f0;
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(51, 255, 153, 0.25);
+  color: #eafff5;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1c2b42 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #1c2b42;
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #27405f;
+}
+
+/* CRT overlay */
+.crt::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02) 0px,
+    rgba(255, 255, 255, 0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+  animation: flicker 6s infinite;
+}
+
+.crt::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+}
+
+/* Terminal text cursor */
+.caret {
+  display: inline-block;
+  width: 9px;
+  height: 1.15em;
+  background: #33ff99;
+  vertical-align: text-bottom;
+  animation: blink 1.1s step-end infinite;
+  box-shadow: 0 0 8px rgba(51, 255, 153, 0.7);
+}
+
+/* Grid backdrop for hero */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(51, 255, 153, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(51, 255, 153, 0.045) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+.panel-border {
+  border: 1px solid rgba(28, 43, 66, 0.9);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(16, 26, 43, 0.85), rgba(12, 19, 32, 0.9));
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}

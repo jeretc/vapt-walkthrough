@@ -1,0 +1,16 @@
+{
+  "name": "vapt-walkthrough",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Interactive VAPT walkthrough - Demo Replay, Live Scan, and Report Generator",
+  "scripts": {
+    "dev": "concurrently -n server,client -c yellow,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:client": "npm run dev --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "build": "npm run build --prefix client",
+    "start": "npm run start --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}

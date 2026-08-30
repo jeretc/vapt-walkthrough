@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# environment
+.env
+.env.local
+.env.production
+.env*.local
+secrets/
+*.pem
+
+# build outputs
+dist/
+build/
+client/dist/
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# misc
+.DS_Store
+.vite/
+*.tsbuildinfo
