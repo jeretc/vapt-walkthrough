@@ -34,6 +34,7 @@ function buildPdf() {
   const M = 48; // margin
 
   const header = (text) => {
+    if (y > H - 90) newPage();
     doc.setFont("courier", "bold");
     doc.setFontSize(15);
     doc.setTextColor(20, 40, 30);
@@ -169,12 +170,16 @@ function buildPdf() {
         doc.setFontSize(8);
 
         doc.setTextColor(80, 80, 80);
-        doc.text(doc.splitTextToSize(c.cmd, W - M * 2), M, y);
-        y += 10;
+        const cmdLines = doc.splitTextToSize(c.cmd, W - M * 2);
+        if (y + cmdLines.length * 10 > H - 60) newPage();
+        doc.text(cmdLines, M, y);
+        y += cmdLines.length * 10;
         if (c.output) {
           doc.setTextColor(120, 120, 120);
-          doc.text(doc.splitTextToSize(c.output, W - M * 2), M, y);
-          y += 12;
+          const outLines = doc.splitTextToSize(c.output, W - M * 2);
+          if (y + outLines.length * 10 > H - 60) newPage();
+          doc.text(outLines, M, y);
+          y += outLines.length * 10 + 4;
         }
       });
     }

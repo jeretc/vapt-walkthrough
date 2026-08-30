@@ -19,7 +19,7 @@ export default function Terminal({ entries, prompt = "root@vapt:~#", className =
   return (
     <div
       ref={scrollRef}
-      className={`overflow-y-auto bg-black/70 font-mono text-[13px] leading-relaxed ${className}`}
+      className={`overflow-x-auto overflow-y-auto bg-black/70 font-mono text-[13px] leading-relaxed ${className}`}
       role="log"
       aria-label="Terminal output"
     >
