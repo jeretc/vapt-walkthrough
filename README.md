@@ -22,13 +22,13 @@ Repo: [github.com/jeretc/vapt-walkthrough](https://github.com/jeretc/vapt-walkth
 | --- | --- | --- |
 | **Demo Replay** | `/replay` | Animated terminal replay of a 5-phase external engagement (Reconnaissance → Scanning & Enumeration → Vulnerability Identification → Controlled Validation → Reporting), with a live typing effect and an attack-surface port map that lights up as ports are discovered. |
 | **Live Scan** | `/scan` | Run safe, connect-level checks against a host you own: open ports, HTTP security headers, TLS protocol posture, and DNS zone-transfer exposure. Authorization-gated, rate-limited, and SSRF-protected. |
-| **Report Generator** | `/report` | Renders 16 structured findings with severity/CVSS, methodology, tools, and appendices, and generates a downloadable PDF entirely in the browser. |
+| **Report Generator** | `/report` | Renders 16 structured findings with severity/CVSS, methodology, tools, and appendices, and generates a downloadable, enterprise-styled PDF (cover page, table of contents, gridded tables) entirely in the browser. |
 
 ---
 
 ## Tech stack
 
-- **Frontend** (`client/`): React 18, Vite 5, Tailwind CSS, React Router, `jsPDF`, `lucide-react`
+- **Frontend** (`client/`): React 18, Vite 5, Tailwind CSS, React Router, `jsPDF` + `jspdf-autotable`, `lucide-react`
 - **Backend** (`server/`): Node.js, Express, built-in `net`/`tls`/`dns`/`http(s)` modules (no external scan tools required)
 - **Root**: `concurrently` to run both dev servers with one command
 
@@ -50,8 +50,10 @@ npm install --prefix client
 The app runs on sensible defaults without a `.env` file. To override anything, copy the
 template and edit it (never commit a real `.env`):
 
+The API loads `.env` from `server/`, so copy the template there:
+
 ```bash
-copy .env.example .env
+copy .env.example server\.env
 ```
 
 | Variable | Default | Purpose |
@@ -61,6 +63,7 @@ copy .env.example .env
 | `RATE_LIMIT_MAX` | `20` | Max API requests per IP per window |
 | `RATE_LIMIT_WINDOW_MS` | `60000` | Rate-limit window in ms |
 | `FORCE_SIMULATION` | `false` | Set `"true"` to return simulated results and run no real checks |
+| `LIVE_SCAN_ALLOWLIST` | `scanme.nmap.org` | Comma-separated hosts that still get real checks even when `FORCE_SIMULATION=true` |
 | `SCAN_TIMEOUT_MS` | `20000` | Timeout for the HTTP header check |
 
 ### 3. Run in development
@@ -103,8 +106,10 @@ Every scan is non-intrusive (connect-level, no exploits), runs with a timeout, a
 the per-IP rate limit.
 
 > **Hosted demo note:** the public deployment of this app runs with `FORCE_SIMULATION=true`, so
-> Live Scan returns realistic simulated results with no real network calls. To run *real* scans
-> against a host you own, clone the repo and run it locally (see above).
+> Live Scan returns realistic simulated results with no real network calls for any target you
+> enter - except `scanme.nmap.org` (Nmap's own public test host), which is allowlisted and
+> returns genuinely live results. Each result card is labeled "Live" or "Simulated" accordingly.
+> To run *real* scans against a host you own, clone the repo and run it locally (see above).
 
 ---
 
@@ -123,6 +128,7 @@ vapt/
         ├── App.jsx           # routes
         ├── components/       # Navbar, Terminal, PortMap, SeverityBadge, CodeBlock
         ├── data/             # engagement.js (replay script), findings.js (16 findings)
+        ├── lib/              # pdfReport.js - enterprise PDF report builder
         └── pages/            # Home, Replay, LiveScan, Report
 ```
 
